@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>استوديو جودة كود بايثون | Python Code Quality Studio — المبرمج مرتضى</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%278%27 y=%276%27 width=%2730%27 height=%2730%27 rx=%279%27 fill=%27%233776ab%27/%3E%3Crect x=%2726%27 y=%2728%27 width=%2730%27 height=%2730%27 rx=%279%27 fill=%27%23ffd43b%27/%3E%3C/svg%3E">
+<meta name="description" content="تحليل حقيقي لجودة كود بايثون في متصفحك: تعقيد، قابلية صيانة، مخاطر أمنية. Real Python code quality analysis in your browser. Programmer Mortada.">
+<style>
+:root{--bg:#070b16;--bg2:#0d1426;--card:rgba(255,255,255,.055);--card2:rgba(255,255,255,.09);--line:rgba(255,255,255,.13);
+--txt:#eef2ff;--mut:#9aa7c7;--acc:#ffd43b;--acc2:#4dabf7;--grn:#51cf66;--red:#ff6b6b;--org:#ffa94d;--pur:#b197fc;--r:18px}
+*{box-sizing:border-box;margin:0;padding:0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(1000px 500px at 85% -5%,#1b2a52 0,transparent 60%),radial-gradient(800px 450px at 5% 0,#123524 0,transparent 55%),var(--bg);color:var(--txt);min-height:100vh}
+.wrap{max-width:1180px;margin:auto;padding:18px 14px 110px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);backdrop-filter:blur(14px);animation:drop .6s ease both}
+@keyframes drop{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+.logo{display:flex;gap:12px;align-items:center}.logo h1{font-size:1.25rem}.logo p{color:var(--mut);font-size:.85rem}
+.snake{width:52px;height:52px;flex:none}.snake .b1{animation:bob 2.6s ease-in-out infinite}.snake .b2{animation:bob 2.6s ease-in-out -.8s infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.btn{background:linear-gradient(135deg,var(--acc),#fab005);color:#231a00;border:0;border-radius:12px;padding:10px 16px;font-weight:800;cursor:pointer;transition:transform .15s,box-shadow .15s;font-size:.95rem}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(255,212,59,.35)}.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line)}.btn.blue{background:linear-gradient(135deg,#1971c2,#0b4f8a);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.grid{display:grid;gap:14px;margin-top:14px}.kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;backdrop-filter:blur(14px);animation:rise .55s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card h2{font-size:1.02rem;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.ico{width:22px;height:22px;flex:none}.ico *{transform-origin:center}
+.card:hover .ico .spin{animation:spin 1.2s ease}.card:hover .ico .pulse{animation:pulse .8s ease}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{transform:scale(1.25)}}
+.hero{display:grid;grid-template-columns:210px 1fr;gap:14px;margin-top:14px}
+@media(max-width:640px){.hero{grid-template-columns:1fr}}
+.score{text-align:center}.ring{width:150px;height:150px;margin:auto;position:relative}
+.ring svg{transform:rotate(-90deg)}.ring .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .num b{font-size:2.2rem}.ring .num span{color:var(--mut);font-size:.78rem}
+#ringFg{transition:stroke-dashoffset 1s cubic-bezier(.22,1,.36,1),stroke .4s}
+.kpi{text-align:center;padding:14px 8px}.kpi b{font-size:1.7rem;display:block}.kpi span{color:var(--mut);font-size:.82rem}
+.kpi .bar{height:5px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:8px;overflow:hidden}
+.kpi .bar i{display:block;height:100%;width:0;border-radius:3px;transition:width .9s cubic-bezier(.22,1,.36,1)}
+.charts{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+canvas{width:100%;height:190px;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.8rem;color:var(--mut);margin-top:8px}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block;vertical-align:-1px;margin-inline-end:4px}
+textarea,input[type=text],select{width:100%;background:rgba(0,0,0,.35);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:11px;font-size:16px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.steps{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.steps div{flex:1;min-width:min(220px,100%);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 14px;font-size:.9rem}.steps b{color:var(--acc)}
+textarea{min-height:190px;font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:left;resize:vertical}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.row .btn{flex:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.85rem;display:flex;gap:8px;align-items:center;animation:rise .35s ease both}
+.chip button{background:none;border:0;color:var(--red);cursor:pointer;font-size:1.05rem;line-height:1;padding:8px 6px}
+table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{padding:8px 7px;border-bottom:1px solid var(--line);text-align:start}
+th{color:var(--mut);cursor:pointer;user-select:none;white-space:nowrap}tr{transition:background .15s}tbody tr:hover{background:rgba(255,255,255,.05)}
+.badge{border-radius:999px;padding:2px 10px;font-size:.76rem;font-weight:800;white-space:nowrap}
+.b-crit{background:#5c1616;color:#ffa8a8}.b-high{background:#5c2e16;color:#ffc078}.b-med{background:#5c4d16;color:#ffe066}.b-low{background:#1c3a5c;color:#a5d8ff}
+.b-ok{background:#14532d;color:#8ce99a}
+.filters{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.filters button{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:10px 16px;cursor:pointer;transition:all .15s}
+.filters button.on{background:var(--acc);color:#231a00;font-weight:800}
+.scroll{max-height:380px;overflow:auto}
+.empty{color:var(--mut);text-align:center;padding:26px 10px;font-size:.95rem}
+.log{font-size:.83rem;color:var(--mut);max-height:130px;overflow:auto}.log div{padding:3px 0;border-bottom:1px dashed rgba(255,255,255,.07);animation:rise .3s ease both}
+.note{font-size:.83rem;color:var(--mut);line-height:1.7}code{background:rgba(0,0,0,.4);padding:1px 7px;border-radius:6px;direction:ltr;display:inline-block}
+footer{text-align:center;color:var(--mut);font-size:.85rem;margin-top:22px;line-height:1.9}
+/* Sabouna */
+#sabBtn{position:fixed;bottom:20px;inset-inline-end:20px;width:64px;height:64px;border-radius:50%;border:3px solid rgba(255,255,255,.35);
+background:radial-gradient(circle at 32% 28%,#ff8787,#e03131 60%,#a61e1e);cursor:pointer;z-index:60;box-shadow:0 10px 28px rgba(224,49,49,.5);
+animation:floaty 3s ease-in-out infinite;transition:transform .15s}
+#sabBtn:hover{transform:scale(1.08)}#sabBtn:active{transform:scale(.94)}
+@keyframes floaty{0%,100%{translate:0 0}50%{translate:0 -6px}}
+.eye{position:absolute;top:20px;width:15px;height:18px;background:#fff;border-radius:50%;overflow:hidden}
+.eye.l{left:15px}.eye.r{right:15px}.pupil{position:absolute;width:7px;height:7px;background:#1a1a2e;border-radius:50%;left:4px;top:5px;transition:transform .08s linear}
+#sabPanel{position:fixed;bottom:96px;inset-inline-end:16px;width:min(380px,calc(100vw - 32px));max-height:min(560px,82dvh);z-index:61;
+background:rgba(13,20,38,.97);border:1px solid var(--line);border-radius:20px;display:flex;flex-direction:column;overflow:hidden;
+opacity:0;pointer-events:none;visibility:hidden;transform:translateY(16px) scale(.97);transition:all .28s cubic-bezier(.22,1,.36,1);box-shadow:0 24px 60px rgba(0,0,0,.55)}
+#sabPanel.open{opacity:1;pointer-events:auto;visibility:visible;transform:none}
+#sabPanel .hd{padding:13px 16px;background:linear-gradient(135deg,#c92a2a,#862e2e);display:flex;justify-content:space-between;align-items:center;font-weight:800}
+#sabPanel .hd button{background:none;border:0;color:#fff;font-size:1.15rem;cursor:pointer}
+#sabMsgs{flex:1;overflow:auto;padding:13px;display:flex;flex-direction:column;gap:9px;min-height:180px}
+.msg{max-width:88%;padding:9px 13px;border-radius:15px;font-size:.9rem;line-height:1.65;animation:rise .3s ease both;white-space:pre-wrap;word-break:break-word}
+.msg.bot{background:var(--card2);align-self:flex-start;border-end-start-radius:4px}
+.msg.me{background:linear-gradient(135deg,#1971c2,#0b4f8a);align-self:flex-end;border-end-end-radius:4px}
+.msg.think{color:var(--mut)}.msg.think i{animation:blink 1s infinite;display:inline-block}.msg.think i:nth-child(2){animation-delay:.2s}.msg.think i:nth-child(3){animation-delay:.4s}
+@keyframes blink{50%{opacity:.15}}
+#sabQuick{display:flex;gap:6px;flex-wrap:wrap;padding:0 13px 9px}
+#sabQuick button{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:9px 13px;font-size:.82rem;cursor:pointer}
+#sabQuick button:hover{border-color:var(--acc)}
+#sabForm{display:flex;gap:8px;padding:11px;border-top:1px solid var(--line)}#sabForm input{flex:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">
+    <svg class="snake" viewBox="0 0 64 64" aria-hidden="true"><g class="b1"><rect x="8" y="6" width="30" height="30" rx="9" fill="#3776ab"/><circle cx="18" cy="15" r="3.2" fill="#fff"/></g><g class="b2"><rect x="26" y="28" width="30" height="30" rx="9" fill="#ffd43b"/><circle cx="46" cy="49" r="3.2" fill="#231a00"/></g></svg>
+    <div><h1 data-i="title"></h1><p data-i="subtitle"></p></div>
+  </div>
+  <button class="btn ghost" id="langBtn">English</button>
+</header>
+
+<section class="steps"><div><b>1</b> <span data-i="step1"></span></div><div><b>2</b> <span data-i="step2"></span></div><div><b>3</b> <span data-i="step3"></span></div></section>
+<section class="hero">
+  <div class="card score">
+    <h2 style="justify-content:center" data-i="health"></h2>
+    <div class="ring">
+      <svg width="150" height="150"><circle cx="75" cy="75" r="64" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="13"/>
+      <circle id="ringFg" cx="75" cy="75" r="64" fill="none" stroke="#51cf66" stroke-width="13" stroke-linecap="round" stroke-dasharray="402" stroke-dashoffset="402"/></svg>
+      <div class="num"><b id="healthNum">—</b><span data-i="of100"></span></div>
+    </div>
+    <p class="note" id="healthVerdict"></p>
+  </div>
+  <div class="grid kpis" style="margin:0" id="kpis"></div>
+</section>
+
+<section class="grid charts">
+  <div class="card"><h2><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#ffd43b" stroke-width="2.4"><path class="pulse" d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span data-i="chComplexity"></span></h2><canvas id="chCx" role="img" aria-label="chart"></canvas><div class="legend" id="lgCx"></div></div>
+  <div class="card"><h2><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#ff6b6b" stroke-width="2.4"><circle class="spin" cx="12" cy="12" r="9"/><path d="M12 3v9l6 4"/></svg><span data-i="chSeverity"></span></h2><canvas id="chSev" role="img" aria-label="chart"></canvas><div class="legend" id="lgSev"></div></div>
+  <div class="card"><h2><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#4dabf7" stroke-width="2.4"><path class="pulse" d="M4 6h16M4 12h10M4 18h13"/></svg><span data-i="chLines"></span></h2><canvas id="chLines" role="img" aria-label="chart"></canvas><div class="legend" id="lgLines"></div></div>
+</section>
+
+<section class="card" style="margin-top:14px">
+  <h2><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#51cf66" stroke-width="2.4"><path class="pulse" d="m8 6-5 6 5 6M16 6l5 6-5 6"/></svg><span data-i="inputTitle"></span></h2>
+  <div class="row" style="margin-bottom:9px"><input type="text" id="fname" value="main.py" aria-label="file name">
+  <button class="btn ghost" id="exampleBtn" data-i="example"></button>
+  <button class="btn ghost" id="uploadBtn" type="button"><span data-i="upload"></span></button><input type="file" id="upload" accept=".py,.pyw,.txt" multiple hidden></div>
+  <textarea id="code" spellcheck="false" placeholder="# الصق كود بايثون هنا… / Paste Python code here…"></textarea>
+  <div class="row" style="margin-top:10px">
+    <button class="btn" id="addBtn" data-i="addAnalyze"></button>
+    <button class="btn ghost" id="clearBtn" data-i="clear"></button>
+  </div>
+  <div class="chips" id="chips"></div>
+  <p class="note" style="margin-top:9px" data-i="privacy"></p>
+</section>
+
+<section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))">
+  <div class="card"><h2><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#b197fc" stroke-width="2.4"><path class="spin" d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="3.4"/></svg><span data-i="funcsTitle"></span></h2>
+    <div class="scroll"><table><thead><tr><th data-sort="name" data-i="thFunc"></th><th data-sort="file" data-i="thFile"></th><th data-sort="complexity" data-i="thCx"></th><th data-sort="length" data-i="thLen"></th><th data-sort="args" data-i="thArgs"></th></tr></thead><tbody id="funcBody"></tbody></table></div>
+    <div class="empty" id="funcEmpty" data-i="emptyFuncs"></div></div>
+  <div class="card"><h2><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#ffa94d" stroke-width="2.4"><path class="pulse" d="M12 3 2 20h20L12 3zM12 10v5M12 18.2v.3"/></svg><span data-i="issuesTitle"></span></h2>
+    <div class="filters" id="sevFilters"></div>
+    <div class="scroll"><table><thead><tr><th data-i="thSev"></th><th data-i="thWhere"></th><th data-i="thIssue"></th></tr></thead><tbody id="issueBody"></tbody></table></div>
+    <div class="empty" id="issueEmpty" data-i="emptyIssues"></div></div>
+</section>
+
+<section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))">
+  <div class="card"><h2><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#4dabf7" stroke-width="2.4"><path class="pulse" d="M12 3v12m0 0 4-4m-4 4-4-4M4 21h16"/></svg><span data-i="exportTitle"></span></h2>
+    <div class="row">
+      <button class="btn blue" id="expJson" data-i="expJson"></button>
+      <button class="btn blue" id="expCsv" data-i="expCsv"></button>
+      <button class="btn ghost" id="expPy" data-i="expPy"></button>
+    </div>
+    <p class="note" style="margin-top:10px" data-i="cliNote"></p>
+    <p style="margin-top:7px"><code>python3 code_quality.py your_file.py</code></p>
+    <p style="margin-top:5px"><code>python3 code_quality.py --json --min-score 70 app.py</code></p>
+  </div>
+  <div class="card"><h2><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#51cf66" stroke-width="2.4"><circle class="spin" cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span data-i="logTitle"></span></h2>
+    <div class="log" id="eventLog" role="log" aria-live="polite"></div></div>
+</section>
+
+<footer><span data-i="credit"></span><br><span data-i="method"></span></footer>
+</div>
+
+<button id="sabBtn" aria-label="Sabouna AI" aria-expanded="false"><span class="eye l"><span class="pupil"></span></span><span class="eye r"><span class="pupil"></span></span></button>
+<div id="sabPanel" role="dialog" aria-label="Sabouna AI">
+  <div class="hd"><span>🧼 صابونة AI</span><button id="sabClose" aria-label="close">✕</button></div>
+  <div id="sabMsgs"></div><div id="sabQuick"></div>
+  <form id="sabForm"><input id="sabInput" type="text" autocomplete="off" aria-label="Sabouna AI"><button class="btn" type="submit" data-i="send"></button></form>
+</div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let lang="ar";try{const v=localStorage.getItem("pcq-lang");if(v==="ar"||v==="en")lang=v;}catch(e){}
+const T={
+ar:{title:"استوديو جودة كود بايثون",subtitle:"تحليل حقيقي للتعقيد والصيانة والأمان — داخل متصفحك، بلا رفع لأي خادم",health:"صحة الكود",of100:"من 100",
+chComplexity:"توزيع تعقيد الدوال",chSeverity:"المشاكل حسب الخطورة",chLines:"تركيب الأسطر",inputTitle:"أدخل كود بايثون الحقيقي",
+example:"مثال للتجربة",upload:"رفع ملفات .py",addAnalyze:"➕ أضف وحلّل",clear:"مسح الكل",
+privacy:"🔒 كودك يبقى على جهازك: التحليل يتم محلياً في المتصفح ولا يُرسل لأي مكان. الفحص الأمني هنا قائم على أنماط الأسطر فقد يعلّم على نصوص داخل سلاسل/تعليقات — السكربت المرفق code_quality.py أدق لأنه يستخدم AST الحقيقي.",
+funcsTitle:"الدوال والتعقيد",issuesTitle:"المشاكل المكتشفة",thFunc:"الدالة",thFile:"الملف",thCx:"التعقيد",thLen:"الأسطر",thArgs:"المعاملات",
+thSev:"الخطورة",thWhere:"المكان",thIssue:"المشكلة",emptyFuncs:"لا دوال بعد — ألصق كوداً واضغط «أضف وحلّل».",
+emptyIssues:"لا مشاكل معروضة بعد — حلّل كوداً أولاً.",exportTitle:"تصدير وأداة سطر الأوامر",expJson:"تقرير JSON",expCsv:"مشاكل CSV",expPy:"تنزيل code_quality.py",
+cliNote:"نفس التحليل كأداة بايثون حقيقية تعمل بمكتبة ast القياسية (بدون أي تثبيت):",
+logTitle:"سجل الأحداث",credit:"المبرمج مرتضى / Programmer Mortada",send:"إرسل",
+method:"التعقيد الدوري = 1 + نقاط القرار • مؤشر الصيانة بصيغة Microsoft • درجة الصحة من كثافة المشاكل الموزونة لكل 100 سطر.",
+kFiles:"ملفات",kLoc:"أسطر كود",kFuncs:"دوال",kAvgCx:"متوسط التعقيد",kMI:"قابلية الصيانة",kIssues:"مشاكل",kCrit:"حرجة/عالية",kDup:"أسطر مكررة",
+sevCritical:"حرجة",sevHigh:"عالية",sevMedium:"متوسطة",sevLow:"منخفضة",all:"الكل",
+cxSimple:"بسيطة ≤5",cxMod:"متوسطة 6–10",cxComplex:"معقدة 11–20",cxRisky:"خطرة >20",
+lnCode:"كود",lnComment:"تعليقات",lnBlank:"فارغة",
+vNone:"حلّل كوداً لترى درجتك الحقيقية.",vGreat:"ممتاز — كود نظيف وصحي.",vGood:"جيد — ملاحظات بسيطة فقط.",vFair:"مقبول — يحتاج تحسينات واضحة.",vBad:"ضعيف — عالج المشاكل الحرجة أولاً.",
+added:"أُضيف وحُلّل",removed:"حُذف",cleared:"مُسح كل شيء",exported:"صُدّر",loaded:"حُمّل مثال التجربة (كود توضيحي موسوم)",
+noCode:"الصق كوداً أولاً أو ارفع ملفاً.",dupName:"يوجد ملف بنفس الاسم — استُبدل.",step1:"الصق كود بايثون أو ارفع ملفات .py (أو جرّب المثال)",step2:"اضغط «أضف وحلّل» وراجع درجة الصحة والرسوم",step3:"عالج المشاكل الحرجة أولاً ثم أعد التحليل — 85+ ممتاز، 65+ جيد، تعقيد ≤5 بسيط و>10 يحتاج تقسيماً",cleanIssues:"🎉 لا مشاكل — كودك نظيف!",filterEmpty:"لا مشاكل بهذه الخطورة.",tooBig:"ملف كبير جداً (الحد 1MB) — تُخطّي:",tooMany:"الحد الأقصى 20 ملفاً.",emptyFile:"ملف فارغ — تُخطّي:",showingCap:"يُعرض أول 300 صف فقط — صدّر JSON/CSV للكل.",noData:"لا بيانات بعد — حلّل كوداً أولاً.",
+iss:{eval:"eval() ينفّذ كوداً عشوائياً — خطر أمني",exec:"exec() ينفّذ كوداً عشوائياً — خطر أمني",pickle:"فك تسلسل pickle قد ينفّذ كوداً",
+ossys:"os.system() خطر حقن أوامر",shell:"shell=True خطر حقن أوامر",weakhash:"تجزئة ضعيفة md5/sha1 — استخدم sha256+",
+secret:"سرّ مكتوب صراحة في الكود على الأرجح — انقله لمتغير بيئة",bare:"except عارية تخفي الأخطاء الحقيقية — حدّد نوع الاستثناء",mutable:"معامل افتراضي قابل للتعديل في (استخدم None ثم أنشئه داخل الدالة)",
+longfunc:"دالة طويلة",manyargs:"معاملات كثيرة في",highcx:"تعقيد عالٍ في",modcx:"تعقيد متوسط في",unused:"استيراد يبدو غير مستخدم",
+wildcard:"استيراد نجمي import *",longline:"سطر طويل",todo:"علامة TODO/FIXME متروكة",print:"print() — فكّر بـ logging في الإنتاج",
+globalv:"global — فضّل المعاملات والإرجاع",dup:"أسطر مكررة — استخرج دالة مساعدة",syntax:"قد توجد أخطاء صياغة (توازن أقواس/مسافات) — تحقق بالسكربت"}},
+en:{title:"Python Code Quality Studio",subtitle:"Real complexity, maintainability & security analysis — in your browser, nothing uploaded",health:"Code health",of100:"of 100",
+chComplexity:"Function complexity distribution",chSeverity:"Issues by severity",chLines:"Line composition",inputTitle:"Enter real Python code",
+example:"Try an example",upload:"Upload .py files",addAnalyze:"➕ Add & analyze",clear:"Clear all",
+privacy:"🔒 Your code stays on your device: analysis runs locally in the browser and is sent nowhere. The in-browser security scan is line-pattern based and may flag text inside strings/comments — the bundled code_quality.py is more precise because it uses the real AST.",
+funcsTitle:"Functions & complexity",issuesTitle:"Detected issues",thFunc:"Function",thFile:"File",thCx:"Complexity",thLen:"Lines",thArgs:"Args",
+thSev:"Severity",thWhere:"Where",thIssue:"Issue",emptyFuncs:"No functions yet — paste code and press “Add & analyze”.",
+emptyIssues:"No issues shown yet — analyze some code first.",exportTitle:"Export & CLI tool",expJson:"JSON report",expCsv:"Issues CSV",expPy:"Download code_quality.py",
+cliNote:"The same analysis as a real Python tool using the standard-library ast module (no installs):",
+logTitle:"Event log",credit:"المبرمج مرتضى / Programmer Mortada",send:"Send",
+method:"Cyclomatic complexity = 1 + decision points • Maintainability index uses the Microsoft formula • Health from weighted issue density per 100 LOC.",
+kFiles:"Files",kLoc:"Lines of code",kFuncs:"Functions",kAvgCx:"Avg complexity",kMI:"Maintainability",kIssues:"Issues",kCrit:"Critical/high",kDup:"Duplicate lines",
+sevCritical:"Critical",sevHigh:"High",sevMedium:"Medium",sevLow:"Low",all:"All",
+cxSimple:"Simple ≤5",cxMod:"Moderate 6–10",cxComplex:"Complex 11–20",cxRisky:"Risky >20",
+lnCode:"Code",lnComment:"Comments",lnBlank:"Blank",
+vNone:"Analyze code to see your real score.",vGreat:"Excellent — clean, healthy code.",vGood:"Good — only minor notes.",vFair:"Fair — clear improvements needed.",vBad:"Weak — fix critical issues first.",
+added:"Added & analyzed",removed:"Removed",cleared:"Cleared everything",exported:"Exported",loaded:"Example loaded (labelled sample code)",
+noCode:"Paste code first or upload a file.",dupName:"A file with that name existed — replaced.",step1:"Paste Python code or upload .py files (or try the example)",step2:"Press “Add & analyze” and check the health score and charts",step3:"Fix critical issues first, then re-analyze — 85+ excellent, 65+ good, complexity ≤5 simple and >10 needs splitting",cleanIssues:"🎉 No issues — your code is clean!",filterEmpty:"No issues at this severity.",tooBig:"File too large (1MB limit) — skipped:",tooMany:"Maximum 20 files.",emptyFile:"Empty file — skipped:",showingCap:"Showing first 300 rows only — export JSON/CSV for all.",noData:"No data yet — analyze code first.",
+iss:{eval:"eval() executes arbitrary code — security risk",exec:"exec() executes arbitrary code — security risk",pickle:"pickle deserialization can execute code",
+ossys:"os.system() risks shell injection",shell:"shell=True risks shell injection",weakhash:"weak hash md5/sha1 — use sha256+",
+secret:"possible hardcoded secret — move it to an environment variable",bare:"bare except: hides real errors — name the exception type",mutable:"mutable default argument in (use None, create inside)",
+longfunc:"long function",manyargs:"too many parameters in",highcx:"high complexity in",modcx:"moderate complexity in",unused:"import appears unused",
+wildcard:"wildcard import *",longline:"long line",todo:"TODO/FIXME marker left in code",print:"print() — consider logging in production",
+globalv:"global — prefer parameters/return",dup:"duplicate lines — extract a helper",syntax:"possible syntax problems (bracket/indent balance) — verify with the CLI"}}};
+const t=()=>T[lang];
+</script>
+<script>
+/* ===== Real analyzer (mirrors code_quality.py formulas) ===== */
+const SEC=[[/\beval\s*\(/,"eval"],[/\bexec\s*\(/,"exec"],[/pickle\.loads?\s*\(/,"pickle"],
+[/os\.system\s*\(/,"ossys"],[/shell\s*=\s*True/,"shell"],[/hashlib\.(md5|sha1)\s*\(/,"weakhash"]];
+const SECRET_RE=/(?:^|[\s.,({])[\w]*(?:password|passwd|secret|api_?key|private_key|token)(?:_key|_token|_secret)?\s*(?::[^=\n]+)?=\s*['"][^'"]{3,}['"]/i;
+function stripStrings(s){return s.replace(/'''[\s\S]*?'''|"""[\s\S]*?"""/g,m=>m.replace(/[^\n]/g," "))
+ .replace(/#.*$/gm,"").replace(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"/g,"''");}
+function splitTopLevel(str){const out=[];let depth=0,cur="",q=null;
+ for(const ch of str){if(q){cur+=ch;if(ch===q)q=null;continue;}
+  if(ch==="'"||ch==='"'){q=ch;cur+=ch;continue;}
+  if("([{".includes(ch))depth++;if(")]}".includes(ch))depth--;
+  if(ch===","&&depth===0){out.push(cur);cur="";}else cur+=ch;}
+ if(cur.trim())out.push(cur);return out;}
+const IDENT="[\\p{L}_][\\p{L}\\p{N}_]*";
+function analyzeFile(name,rawCode){
+ const code=rawCode.replace(/\t/g,"    ").replace(/\r\n/g,"\n").replace(/\n$/,"");
+ const lines=code.split("\n");
+ const cleanLines=stripStrings(code).split("\n");
+ let loc=0,blank=0,comments=0;
+ lines.forEach(l=>{const s=l.trim();if(!s)blank++;else if(s.startsWith("#"))comments++;else loc++;});
+ const issues=[],functions=[],imports=[];let classes=0,maxNest=0;
+ const iss=(sev,line,codeKey,extra="")=>issues.push({sev,file:name,line,code:codeKey,extra});
+ const indentOf=l=>l.match(/^ */)[0].length;
+ lines.forEach(l=>{if(l.trim())maxNest=Math.max(maxNest,Math.floor(indentOf(l)/4));});
+ /* dangerous-import aliases: from pickle import loads as ld / import os as o */
+ const aliasCall={},aliasAttr={};
+ const DANGER_FROM={pickle:{load:"pickle",loads:"pickle"},os:{system:"ossys",popen:"ossys"},
+   hashlib:{md5:"weakhash",sha1:"weakhash"},marshal:{loads:"pickle",load:"pickle"},yaml:{load:"pickle"}};
+ const DANGER_MOD={pickle:"pickle",os:"os",hashlib:"hashlib",marshal:"marshal",yaml:"yaml"};
+ cleanLines.forEach(l=>{const s=l.trim();
+  let m=s.match(/^from\s+([\w.]+)\s+import\s+(.+)$/);
+  if(m&&DANGER_FROM[m[1]])m[2].replace(/[()]/g,"").split(",").forEach(p=>{
+    const mm=p.trim().match(/^(\w+)(?:\s+as\s+(\w+))?/);
+    if(mm&&DANGER_FROM[m[1]][mm[1]])aliasCall[mm[2]||mm[1]]=DANGER_FROM[m[1]][mm[1]];});
+  m=s.match(/^import\s+(.+)$/);
+  if(m)m[1].split(",").forEach(p=>{const mm=p.trim().match(/^([\w.]+)(?:\s+as\s+(\w+))?/);
+    if(mm&&mm[2]&&DANGER_MOD[mm[1]])aliasAttr[mm[2]]=mm[1];});});
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i],s=line.trim(),cl=cleanLines[i]||"",cs=cl.trim();
+  if(new RegExp("^class\\s+"+IDENT,"u").test(cs))classes++;
+  const im=cs.match(/^import\s+(.+)$/);
+  if(im)im[1].split(";")[0].split(",").forEach(p=>{const m=p.trim().match(/^([\w.]+)(?:\s+as\s+(\w+))?/);
+    if(m)imports.push({name:m[2]||m[1].split(".")[0],line:i+1});});
+  const fm=cs.match(/^from\s+[\w.]+\s+import\s+(.+)$/);
+  if(fm){if(fm[1].trim()==="*")iss("medium",i+1,"wildcard");
+   else fm[1].replace(/[()]/g,"").split(",").forEach(p=>{const m=p.trim().match(/^(\w+)(?:\s+as\s+(\w+))?/);
+     if(m)imports.push({name:m[2]||m[1],line:i+1});});}
+  /* multi-line def signature: join until closing paren + colon */
+  let defText=cl,defEnd=i;
+  if(/^\s*(?:async\s+)?def\s+/.test(cl)&&!/\)\s*(?:->[^:]*)?:/.test(cl)){
+    while(defEnd+1<lines.length&&defEnd-i<12){defEnd++;defText+=" "+(cleanLines[defEnd]||"").trim();
+      if(/\)\s*(?:->[^:]*)?:/.test(defText))break;}}
+  const dm=defText.match(new RegExp("^(\\s*)(?:async\\s+)?def\\s+("+IDENT+")\\s*\\(([\\s\\S]*)\\)\\s*(?:->[^:]*)?:","u"));
+  if(/^\s*(?:async\s+)?def\s+/.test(cl)&&!dm)iss("high",i+1,"syntax");
+  if(dm){
+   const base=dm[1].length;let end=defEnd;
+   for(let j=defEnd+1;j<lines.length;j++){if(!lines[j].trim())continue;
+     if(indentOf(lines[j])<=base)break;end=j;}
+   const clean=cleanLines.slice(i,end+1).join("\n");
+   let cx=1;["if","elif","for","while","except","with","and","or","case"].forEach(k=>{
+     cx+=(clean.match(new RegExp("\\b"+k+"\\b","g"))||[]).length;});
+   const parts=splitTopLevel(dm[3]).map(a=>a.trim()).filter(a=>a&&a!=="/"&&a!=="*");
+   const args=parts.filter(a=>!/^\*\*?\w/.test(a)&&a!=="self"&&a!=="cls"&&
+     !/^self\s*[:=]/.test(a)&&!/^cls\s*[:=]/.test(a)).length;
+   const length=end-i+1;
+   functions.push({name:dm[2],file:name,line:i+1,length,args,complexity:cx});
+   if(cx>10)iss("high",i+1,"highcx",` ${dm[2]} (${cx})`);
+   else if(cx>5)iss("medium",i+1,"modcx",` ${dm[2]} (${cx})`);
+   if(length>50)iss("medium",i+1,"longfunc",` ${dm[2]} (${length})`);
+   if(args>5)iss("medium",i+1,"manyargs",` ${dm[2]} (${args})`);
+   if(parts.some(a=>/=\s*(\[|\{|set\(|list\(|dict\()/.test(a)))iss("high",i+1,"mutable",` ${dm[2]}`);
+  }
+  if(/^\s*except\s*:/.test(cl))iss("high",i+1,"bare");
+  if(/^\s*global\s+/.test(cl))iss("low",i+1,"globalv");
+  if(s&&!s.startsWith("#")){
+   SEC.forEach(([re,key])=>{if(re.test(cl))iss("critical",i+1,key);});
+   Object.keys(aliasCall).forEach(fn=>{if(new RegExp("\\b"+fn+"\\s*\\(").test(cl))
+     iss("critical",i+1,aliasCall[fn],` (${fn})`);});
+   Object.keys(aliasAttr).forEach(mod=>{const re=new RegExp("\\b"+mod+"\\.(loads?|system|popen|md5|sha1)\\s*\\(");
+     const mm=cl.match(re);if(mm)iss("critical",i+1,
+       mm[1]==="system"||mm[1]==="popen"?"ossys":mm[1]==="md5"||mm[1]==="sha1"?"weakhash":"pickle",` (${mod}.${mm[1]})`);});
+   if(/\b__import__\s*\(/.test(cl)||/\bcompile\s*\(/.test(cl)||/\bos\.popen\s*\(/.test(cl)||
+      /\bmarshal\.loads?\s*\(/.test(cl)||/\byaml\.load\s*\(/.test(cl))iss("critical",i+1,"eval");
+   if(SECRET_RE.test(line))iss("critical",i+1,"secret");
+   if(line.length>100)iss("low",i+1,"longline",` (${line.length})`);
+   if(/^\s*print\s*\(/.test(cl))iss("low",i+1,"print");
+  }
+  if(/#\s*(TODO|FIXME|XXX|HACK)\b/.test(line))iss("low",i+1,"todo");
+ }
+ const cleanAll=cleanLines.join("\n");
+ imports.forEach(imp=>{const n=(cleanAll.match(new RegExp("\\b"+imp.name+"\\b","g"))||[]).length;
+   if(n<=1)iss("low",imp.line,"unused",` ${imp.name}`);});
+ const norm=lines.map(l=>l.trim().replace(/\s+/g," ")).filter(l=>l.length>12&&!l.startsWith("#"));
+ const counts={};norm.forEach(l=>counts[l]=(counts[l]||0)+1);
+ const dup=Object.values(counts).reduce((a,c)=>a+(c>1?c-1:0),0);
+ if(dup)iss("medium",1,"dup",` (${dup})`);
+ const bal=c=>(cleanAll.split(c[0]).length-1)-(cleanAll.split(c[1]).length-1);
+ if(bal("()")!==0||bal("[]")!==0||bal("{}")!==0)iss("high",1,"syntax");
+ if(loc>0&&/<\/?(html|div|script|body|head)\b/i.test(code))iss("high",1,"syntax");
+ const totalCx=functions.reduce((a,f)=>a+f.complexity,0);
+ const tokens=code.match(/[A-Za-z_][A-Za-z0-9_]*|\d+|[^\sA-Za-z0-9_]/g)||[];
+ const volume=Math.max(tokens.length*Math.log2(Math.max(new Set(tokens).size,1)),1);
+ let mi=null;
+ if(loc>0){mi=(171-5.2*Math.log(volume)-0.23*totalCx-16.2*Math.log(Math.max(loc,1))
+   +50*Math.sin(Math.sqrt(2.4*(comments/Math.max(lines.length,1))*100)))*100/171;
+   mi=Math.round(Math.max(0,Math.min(100,mi))*10)/10;}
+ const W={critical:10,high:5,medium:2,low:.5};
+ const penalty=issues.reduce((a,x)=>a+W[x.sev],0);
+ let health=null;
+ if(loc>0){health=Math.max(0,Math.min(100,Math.round(100-(penalty/Math.max(loc/100,1))*1.5)));
+   if(issues.some(x=>x.sev==="critical"))health=Math.min(health,59);
+   else if(issues.some(x=>x.sev==="high"))health=Math.min(health,79);}
+ return{name,lines:lines.length,loc,blank,comments,functions,classes,
+   imports:imports.map(x=>x.name),maxNest,dup,issues,mi,health};
+}
+/* ===== State & rendering ===== */
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const files=new Map();let sevFilter="all",sortKey="complexity",sortDir=-1;
+function aggregate(){
+ const rs=[...files.values()];
+ const sum=k=>rs.reduce((a,r)=>a+r[k],0);
+ const funcs=rs.flatMap(r=>r.functions),issues=rs.flatMap(r=>r.issues);
+ const loc=sum("loc");
+ const scored=rs.filter(r=>r.health!==null&&r.loc>0);
+ const health=scored.length?Math.round(scored.reduce((a,r)=>a+r.health*r.loc,0)/
+   scored.reduce((a,r)=>a+r.loc,0)):null;
+ return{rs,funcs,issues,loc,blank:sum("blank"),comments:sum("comments"),dup:sum("dup"),
+  health,avgCx:funcs.length?funcs.reduce((a,f)=>a+f.complexity,0)/funcs.length:0,
+  mi:scored.length?scored.reduce((a,r)=>a+r.mi*r.loc,0)/scored.reduce((a,r)=>a+r.loc,0):null,
+  crit:issues.filter(i=>i.sev==="critical"||i.sev==="high").length};
+}
+function logEvent(msg){const el=document.createElement("div");
+ el.textContent=new Date().toLocaleTimeString(lang==="ar"?"ar-IQ":"en-GB")+" — "+msg;
+ const box=$("#eventLog");box.prepend(el);while(box.children.length>30)box.lastChild.remove();}
+function animateNum(el,to,dec=0){el.dataset.v=to;if(REDUCED){el.textContent=to.toFixed(dec);return;}const from=parseFloat(el.dataset.prev||0);el.dataset.prev=to;
+ const t0=performance.now();const step=n=>{const p=Math.min((n-t0)/700,1);
+  el.textContent=(from+(to-from)*(1-Math.pow(1-p,3))).toFixed(dec);if(p<1)requestAnimationFrame(step);};
+ requestAnimationFrame(step);}
+const KPI_DEF=[["kFiles",a=>a.rs.length,"#4dabf7",v=>Math.min(v*20,100)],
+["kLoc",a=>a.loc,"#ffd43b",v=>Math.min(v/5,100)],
+["kFuncs",a=>a.funcs.length,"#b197fc",v=>Math.min(v*10,100)],
+["kAvgCx",a=>Math.round(a.avgCx*10)/10,"#ffa94d",v=>Math.min(v*10,100)],
+["kMI",a=>a.mi===null?null:Math.round(a.mi),"#51cf66",v=>v===null?0:v],
+["kIssues",a=>a.issues.length,"#ff6b6b",v=>Math.min(v*5,100)],
+["kCrit",a=>a.crit,"#e03131",v=>Math.min(v*20,100)],
+["kDup",a=>a.dup,"#63e6be",v=>Math.min(v*10,100)]];
+function render(){
+ const a=aggregate(),L=t();
+ /* health ring */
+ const ring=$("#ringFg");
+ if(a.health===null){$("#healthNum").textContent="—";ring.style.strokeDashoffset=402;
+  $("#healthVerdict").textContent=L.vNone;}
+ else{animateNum($("#healthNum"),a.health);
+  ring.style.strokeDashoffset=402-(402*a.health/100);
+  ring.style.stroke=a.health>=85?"#51cf66":a.health>=65?"#ffd43b":a.health>=40?"#ffa94d":"#ff6b6b";
+  $("#healthVerdict").textContent=a.health>=85?L.vGreat:a.health>=65?L.vGood:a.health>=40?L.vFair:L.vBad;}
+ /* KPIs */
+ if(!$("#kpi0"))$("#kpis").innerHTML=KPI_DEF.map(([k],i)=>
+  `<div class="card kpi" style="animation-delay:${i*60}ms"><b id="kpi${i}">0</b><span id="kpl${i}"></span>
+   <div class="bar"><i id="kb${i}" style="background:${KPI_DEF[i][2]}"></i></div></div>`).join("");
+ KPI_DEF.forEach(([k,fn,,pct],i)=>{$("#kpl"+i).textContent=L[k];const v=fn(a);
+  if(v===null){$("#kpi"+i).textContent="—";$("#kpi"+i).dataset.v=0;}
+  else animateNum($("#kpi"+i),v,Number.isInteger(v)?0:1);
+  requestAnimationFrame(()=>$("#kb"+i).style.width=pct(v)+"%");});
+ drawCharts(a);
+ /* chips */
+ const names=[...files.keys()];
+ $("#chips").innerHTML=names.map((n,i)=>
+  `<span class="chip">🐍 ${esc(n)} <button data-rm="${i}" aria-label="${esc(L.removed)} ${esc(n)}">✕</button></span>`).join("");
+ $$("[data-rm]").forEach(b=>b.onclick=()=>{const n=names[+b.dataset.rm];files.delete(n);
+   logEvent(L.removed+": "+n);render();});
+ /* functions */
+ const funcs=[...a.funcs].sort((x,y)=>{const u=x[sortKey],v=y[sortKey];
+   return (typeof u==="string"?u.localeCompare(v):u-v)*sortDir;});
+ $("#funcBody").innerHTML=funcs.slice(0,300).map(f=>`<tr><td><code>${esc(f.name)}()</code></td><td>${esc(f.file)}:${f.line}</td>
+  <td><span class="badge ${f.complexity>20?"b-crit":f.complexity>10?"b-high":f.complexity>5?"b-med":"b-ok"}">${f.complexity}</span></td>
+  <td>${f.length}</td><td>${f.args}</td></tr>`).join("");
+ $("#funcEmpty").style.display=funcs.length?"none":"block";
+ /* issues */
+ const sevs=["all","critical","high","medium","low"];
+ const sevName={all:L.all,critical:L.sevCritical,high:L.sevHigh,medium:L.sevMedium,low:L.sevLow};
+ $("#sevFilters").innerHTML=sevs.map(s=>`<button data-sev="${s}" aria-pressed="${sevFilter===s}" class="${sevFilter===s?"on":""}">
+   ${sevName[s]} (${s==="all"?a.issues.length:a.issues.filter(i=>i.sev===s).length})</button>`).join("");
+ $$("[data-sev]").forEach(b=>b.onclick=()=>{sevFilter=b.dataset.sev;render();});
+ const badge={critical:"b-crit",high:"b-high",medium:"b-med",low:"b-low"};
+ const shown=a.issues.filter(i=>sevFilter==="all"||i.sev===sevFilter)
+   .sort((x,y)=>({critical:0,high:1,medium:2,low:3}[x.sev]-{critical:0,high:1,medium:2,low:3}[y.sev]));
+ $("#issueBody").innerHTML=shown.slice(0,300).map(i=>`<tr><td><span class="badge ${badge[i.sev]}">${sevName[i.sev]}</span></td>
+  <td>${esc(i.file)}:${i.line}</td><td>${esc(L.iss[i.code]||i.code)}${esc(i.extra)}</td></tr>`).join("");
+ const ie=$("#issueEmpty");
+ ie.textContent=!a.rs.length?L.emptyIssues:a.issues.length===0?L.cleanIssues:
+   shown.length===0?L.filterEmpty:(shown.length>300||funcs.length>300)?L.showingCap:"";
+ ie.style.display=ie.textContent?"block":"none";
+}
+/* ===== Animated charts (real data) ===== */
+const REDUCED=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function ctx2d(cv){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);
+ cv.width=r.width*d;cv.height=190*d;const c=cv.getContext("2d");c.scale(d,d);
+ if(!c.roundRect)c.roundRect=function(x,y,w,h){this.rect(x,y,w,h);};
+ return[c,r.width,190];}
+let drawToken=0;
+function animateDraw(fn){const tok=++drawToken;
+ if(REDUCED){fn(1);return;}
+ const t0=performance.now();
+ const step=n=>{if(tok!==drawToken&&fn._last)return;const p=Math.min((n-t0)/750,1);
+  fn(1-Math.pow(1-p,3));if(p<1)requestAnimationFrame(step);};
+ requestAnimationFrame(step);}
+function drawCharts(a){const L=t();
+ const buckets=[a.funcs.filter(f=>f.complexity<=5).length,
+  a.funcs.filter(f=>f.complexity>5&&f.complexity<=10).length,
+  a.funcs.filter(f=>f.complexity>10&&f.complexity<=20).length,
+  a.funcs.filter(f=>f.complexity>20).length];
+ const cols=["#51cf66","#ffd43b","#ffa94d","#ff6b6b"];
+ const labels=[L.cxSimple,L.cxMod,L.cxComplex,L.cxRisky];
+ $("#lgCx").innerHTML=labels.map((s,i)=>`<span><i style="background:${cols[i]}"></i>${s}: ${buckets[i]}</span>`).join("");
+ {const[c,w,h]=ctx2d($("#chCx"));animateDraw(p=>{c.clearRect(0,0,w,h);
+  const max=Math.max(...buckets,1),bw=w/4;
+  buckets.forEach((v,i)=>{const bh=(h-42)*(v/max)*p,x=i*bw+bw*.22,y=h-24-bh;
+   c.fillStyle=cols[i];c.beginPath();c.roundRect(x,y,bw*.56,Math.max(bh,2),7);c.fill();
+   c.fillStyle="#eef2ff";c.font="bold 15px system-ui";c.textAlign="center";
+   c.fillText(v,x+bw*.28,y-7);});});}
+ const sev=[["critical","#ff6b6b",L.sevCritical],["high","#ffa94d",L.sevHigh],
+  ["medium","#ffd43b",L.sevMedium],["low","#4dabf7",L.sevLow]]
+  .map(([k,c,s])=>[a.issues.filter(i=>i.sev===k).length,c,s]);
+ $("#lgSev").innerHTML=sev.map(([v,c,s])=>`<span><i style="background:${c}"></i>${s}: ${v}</span>`).join("");
+ {const[c,w,h]=ctx2d($("#chSev"));animateDraw(p=>{c.clearRect(0,0,w,h);
+  const total=sev.reduce((x,s)=>x+s[0],0),cx=w/2,cy=h/2,R=72;
+  if(!total){c.strokeStyle="rgba(255,255,255,.15)";c.lineWidth=20;
+   c.beginPath();c.arc(cx,cy,R,0,7);c.stroke();
+   c.fillStyle="#9aa7c7";c.font="14px system-ui";c.textAlign="center";c.fillText("0",cx,cy+5);return;}
+  let ang=-Math.PI/2;
+  sev.forEach(([v,col])=>{if(!v)return;const sweep=v/total*Math.PI*2*p;
+   c.strokeStyle=col;c.lineWidth=24;c.beginPath();c.arc(cx,cy,R,ang,ang+sweep);c.stroke();ang+=v/total*Math.PI*2;});
+  c.fillStyle="#eef2ff";c.font="bold 24px system-ui";c.textAlign="center";
+  c.fillText(Math.round(total*p),cx,cy+8);});}
+ const parts=[[a.loc,"#ffd43b",L.lnCode],[a.comments,"#51cf66",L.lnComment],[a.blank,"#4dabf7",L.lnBlank]];
+ $("#lgLines").innerHTML=parts.map(([v,c,s])=>`<span><i style="background:${c}"></i>${s}: ${v}</span>`).join("");
+ {const[c,w,h]=ctx2d($("#chLines"));animateDraw(p=>{c.clearRect(0,0,w,h);
+  const total=Math.max(parts.reduce((x,s)=>x+s[0],0),1);let x=8;const y=h/2-26;
+  parts.forEach(([v,col])=>{const seg=(w-16)*(v/total)*p;if(seg<=0)return;
+   c.fillStyle=col;c.beginPath();c.roundRect(x,y,seg,52,9);c.fill();x+=seg+3;});
+  c.fillStyle="#9aa7c7";c.font="13px system-ui";c.textAlign="center";
+  c.fillText((a.loc+a.comments+a.blank)+" "+(lang==="ar"?"سطر إجمالاً":"total lines"),w/2,y+82);});}
+}
+/* ===== Actions ===== */
+const EXAMPLE=`# مثال توضيحي للتجربة — فيه مشاكل مقصودة لتراها تُكتشف
+import os, sys, json
+password = "demo-secret-123"
+
+def process_orders(orders, tax, discount, region, currency, user, cache=[]):
+    total = 0
+    for order in orders:
+        if order["paid"] and order["total"] > 0:
+            if region == "IQ":
+                total += order["total"] * (1 + tax)
+            elif region == "EU":
+                total += order["total"] * (1 + tax * 1.2)
+            else:
+                total += order["total"]
+        elif order["pending"]:
+            print("pending", order["id"])
+    try:
+        data = eval(str(total))
+    except:
+        data = total
+    # TODO: remove debug output
+    return data
+
+def greet(name):
+    return f"Hello {name}"
+`;
+function addFile(name,code){if(files.has(name))logEvent(t().dupName);
+ files.set(name,analyzeFile(name,code));logEvent(t().added+": "+name);render();}
+$("#addBtn").onclick=()=>{const code=$("#code").value;
+ if(!code.trim()){logEvent(t().noCode);$("#code").focus();return;}
+ addFile(($("#fname").value.trim()||"main.py").replace(/[^\w.\-]/g,"_"),code);};
+$("#exampleBtn").onclick=()=>{$("#code").value=EXAMPLE;$("#fname").value="example_demo.py";
+ logEvent(t().loaded);addFile("example_demo.py",EXAMPLE);};
+$("#uploadBtn").onclick=()=>$("#upload").click();
+$("#upload").onchange=e=>{[...e.target.files].forEach(f=>{
+ if(files.size>=20){logEvent(t().tooMany);return;}
+ if(f.size>1024*1024){logEvent(t().tooBig+" "+f.name);return;}
+ const r=new FileReader();
+ r.onload=()=>{const txt=String(r.result);
+   if(!txt.trim()){logEvent(t().emptyFile+" "+f.name);return;}
+   addFile(f.name.replace(/[\u0000-\u001f]/g,"_"),txt);};
+ r.onerror=()=>logEvent(t().emptyFile+" "+f.name);
+ r.readAsText(f);});
+ e.target.value="";};
+$("#clearBtn").onclick=()=>{files.clear();sevFilter="all";$("#code").value="";logEvent(t().cleared);render();};
+$$("th[data-sort]").forEach(th=>{th.tabIndex=0;th.setAttribute("role","button");
+ const go=()=>{const k=th.dataset.sort;
+  if(sortKey===k)sortDir*=-1;else{sortKey=k;sortDir=k==="name"||k==="file"?1:-1;}
+  $$("th[data-sort]").forEach(x=>x.removeAttribute("aria-sort"));
+  th.setAttribute("aria-sort",sortDir===1?"ascending":"descending");render();};
+ th.onclick=go;th.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}};});
+function download(name,content,type){const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);logEvent(t().exported+": "+name);}
+$("#expJson").onclick=()=>{const a=aggregate();if(!a.rs.length){logEvent(t().noData);return;}
+ download("code-quality-report.json",JSON.stringify({tool:"Python Code Quality Studio",
+  by:"Programmer Mortada / المبرمج مرتضى",generated:new Date().toISOString(),
+  summary:{files:a.rs.length,loc:a.loc,health:a.health,avgComplexity:a.avgCx,
+   maintainability:a.mi,issues:a.issues.length},reports:a.rs},null,2),"application/json");};
+$("#expCsv").onclick=()=>{const a=aggregate(),L=t();if(!a.rs.length){logEvent(t().noData);return;}
+ const rows=[["severity","file","line","issue"],
+  ...a.issues.map(i=>[i.sev,i.file,i.line,(L.iss[i.code]||i.code)+i.extra])];
+ download("code-quality-issues.csv","\uFEFF"+
+  rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(",")).join("\n"),"text/csv");};
+$("#expPy").onclick=async()=>{try{const r=await fetch("code_quality.py");
+  if(!r.ok)throw new Error(r.status);download("code_quality.py",await r.text(),"text/x-python");}
+ catch(e){logEvent(lang==="ar"?"تعذّر تنزيل السكربت من هنا — خذه من مستودع GitHub."
+   :"Could not download the script here — get it from the GitHub repo.");}};
+let rsz;addEventListener("resize",()=>{clearTimeout(rsz);rsz=setTimeout(()=>drawCharts(aggregate()),180);});
+/* ===== i18n ===== */
+function applyLang(){document.documentElement.lang=lang;
+ document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ $$("[data-i]").forEach(el=>el.textContent=t()[el.dataset.i]||"");
+ $("#langBtn").textContent=lang==="ar"?"English":"العربية";
+ $("#sabInput").placeholder=lang==="ar"?"اسأل صابونة عن المشروع أو كودك…":"Ask Sabouna about the project or your code…";
+ try{localStorage.setItem("pcq-lang",lang);}catch(e){}render();sabQuickRender();}
+$("#langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";applyLang();};
+/* ===== Sabouna AI ===== */
+const sabHistory=[];let sabGreeted=false;
+let pupilTick=false;
+document.addEventListener("pointermove",e=>{if(pupilTick)return;pupilTick=true;
+ requestAnimationFrame(()=>{pupilTick=false;
+ $$(".pupil").forEach(p=>{const r=$("#sabBtn").getBoundingClientRect();
+  const dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+  const d=Math.hypot(dx,dy)||1,m=Math.min(d/28,3.4);
+  p.style.transform=`translate(${dx/d*m}px,${dy/d*m}px)`;});});});
+$("#sabBtn").onclick=()=>{const p=$("#sabPanel");p.classList.toggle("open");
+ $("#sabBtn").setAttribute("aria-expanded",p.classList.contains("open"));
+ if(p.classList.contains("open")&&!sabGreeted){sabGreeted=true;
+  sabSay(lang==="ar"?"أهلاً! أنا صابونة AI 🧼 اسألني عن هذا المشروع، أو عن نتائج تحليل كودك الحالي، أو أي سؤال عام."
+   :"Hi! I'm Sabouna AI 🧼 Ask me about this project, your current code results, or anything general.","bot");}
+ if(p.classList.contains("open"))$("#sabInput").focus();};
+function sabClose(){$("#sabPanel").classList.remove("open");
+ $("#sabBtn").setAttribute("aria-expanded","false");$("#sabBtn").focus();}
+$("#sabClose").onclick=sabClose;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#sabPanel").classList.contains("open"))sabClose();});
+function sabSay(text,who){const d=document.createElement("div");d.className="msg "+who;
+ d.textContent=text;$("#sabMsgs").appendChild(d);$("#sabMsgs").scrollTop=1e9;return d;}
+const QUICK={ar:["ما هذا المشروع؟","كيف أستخدمه؟","ما نتيجة كودي؟","ما أخطر مشكلة عندي؟","كيف أخفّض التعقيد؟"],
+en:["What is this project?","How do I use it?","What is my code result?","What is my worst issue?","How do I reduce complexity?"]};
+function sabQuickRender(){$("#sabQuick").innerHTML=QUICK[lang].map(q=>`<button>${q}</button>`).join("");
+ $$("#sabQuick button").forEach(b=>b.onclick=()=>sabAsk(b.textContent));}
+function sabLocal(q){const a=aggregate(),ar=lang==="ar",s=q.toLowerCase();
+ const has=(...ws)=>ws.some(w=>s.includes(w));
+ if(has("ما هذا","شنو هذا","what is this","about"))
+  return ar?"هذا «استوديو جودة كود بايثون» من المبرمج مرتضى: يلصق أو يرفع المستخدم كود بايثون حقيقي فيحلّله فوراً في المتصفح — درجة صحة، تعقيد كل دالة، قابلية صيانة، ومخاطر أمنية مثل eval وكلمات السر المكشوفة — مع سكربت code_quality.py حقيقي لنفس التحليل بسطر الأوامر."
+   :"This is the Python Code Quality Studio by Programmer Mortada: paste or upload real Python code and it is analyzed instantly in your browser — health score, per-function complexity, maintainability, and security risks like eval and hardcoded secrets — plus a real code_quality.py CLI for the same analysis.";
+ if(has("كيف أستخدم","شلون أستخدم","how do i use","usage"))
+  return ar?"١) الصق كودك أو ارفع ملفات .py (أو جرّب المثال). ٢) اضغط «أضف وحلّل». ٣) راجع لوحة التحكم: درجة الصحة والرسوم. ٤) صفِّ المشاكل حسب الخطورة وعالج الحرجة أولاً. ٥) صدّر JSON/CSV أو نزّل السكربت وشغّله: python3 code_quality.py file.py"
+   :"1) Paste code or upload .py files (or try the example). 2) Press “Add & analyze”. 3) Check the dashboard: health score and charts. 4) Filter issues by severity, fix critical first. 5) Export JSON/CSV or download the CLI: python3 code_quality.py file.py";
+ if(has("نتيجة كودي","درجتي","my code result","my score","my result")){
+  if(a.health===null)return ar?"لم تحلّل أي كود بعد — الصق كوداً واضغط «أضف وحلّل» ثم اسألني."
+   :"You have not analyzed any code yet — paste code, press “Add & analyze”, then ask me.";
+  return ar?`نتيجتك الحالية: صحة الكود ${a.health}/100، ${a.rs.length} ملف، ${a.loc} سطر كود، ${a.funcs.length} دالة بمتوسط تعقيد ${a.avgCx.toFixed(1)}، قابلية صيانة ${a.mi===null?"—":Math.round(a.mi)}، و${a.issues.length} مشكلة (${a.crit} حرجة/عالية).`
+   :`Your current result: health ${a.health}/100, ${a.rs.length} file(s), ${a.loc} LOC, ${a.funcs.length} functions at avg complexity ${a.avgCx.toFixed(1)}, maintainability ${a.mi===null?"—":Math.round(a.mi)}, and ${a.issues.length} issues (${a.crit} critical/high).`;}
+ if(has("أخطر","worst","dangerous")){
+  const order={critical:0,high:1,medium:2,low:3};
+  const worst=[...a.issues].sort((x,y)=>order[x.sev]-order[y.sev])[0];
+  if(!worst)return ar?"لا مشاكل مكتشفة في كودك الحالي — أحسنت! (أو لم تحلّل كوداً بعد.)"
+   :"No issues detected in your current code — well done! (Or nothing analyzed yet.)";
+  return ar?`أخطر مشكلة: ${t().iss[worst.code]}${worst.extra} — في ${worst.file} سطر ${worst.line}. عالجها أولاً ثم أعد التحليل.`
+   :`Worst issue: ${t().iss[worst.code]}${worst.extra} — in ${worst.file} line ${worst.line}. Fix it first, then re-analyze.`;}
+ if(has("تعقيد","complexity"))
+  return ar?"التعقيد الدوري = 1 + نقاط القرار (if/for/while/and/or…). فوق 10 يصعب الاختبار والصيانة. خفّضه بـ: استخراج دوال صغيرة، شروط مبكرة (guard clauses) بدل التعشيش، قواميس/جداول بدل سلاسل if الطويلة، وفصل المسؤوليات."
+   :"Cyclomatic complexity = 1 + decision points (if/for/while/and/or…). Above 10 hurts testing and maintenance. Reduce it by extracting small functions, guard clauses instead of nesting, dict/table lookups instead of long if-chains, and separating responsibilities.";
+ if(has("صحة","health","درجة","score")&&!has("كودي"))
+  return ar?"درجة الصحة 0–100 تُحسب من كثافة المشاكل الموزونة (حرجة=10، عالية=5، متوسطة=2، منخفضة=0.5) لكل 100 سطر كود، فلا تُظلم الملفات الكبيرة. 85+ ممتاز، 65+ جيد، 40+ مقبول."
+   :"Health 0–100 comes from weighted issue density (critical=10, high=5, medium=2, low=0.5) per 100 LOC, so large files are not unfairly punished. 85+ excellent, 65+ good, 40+ fair.";
+ if(has("من أنت","ما اسمك","من انت","who are you","your name"))
+  return ar?"أنا صابونة AI 🧼 مساعدة داخل هذا المشروع، صنعه المبرمج مرتضى."
+   :"I am Sabouna AI 🧼 the assistant inside this project, made by Programmer Mortada.";
+ if(has("من صنع","من طور","who made","who developed","مرتضى","mortada"))
+  return ar?"صانع هذا المشروع ومطوّره هو المبرمج مرتضى (Programmer Mortada)، وأنا صابونة AI مساعدته داخل المشروع."
+   :"This project was made and developed by Programmer Mortada (المبرمج مرتضى), and I am Sabouna AI, the assistant inside it.";
+ if(has("خصوصية","privacy","يرسل","uploaded"))
+  return ar?"كودك لا يغادر جهازك: التحليل كله محلي في المتصفح. فقط أسئلتك العامة لي تُرسل لخادم صابونة، وبيانات كودك لا تُرسل أبداً."
+   :"Your code never leaves your device: all analysis is local in the browser. Only your general questions to me go to the Sabouna server; your code data is never sent.";
+ return null;}
+async function sabAsk(q){q=(q||"").trim();if(!q)return;
+ sabSay(q,"me");
+ const local=sabLocal(q);
+ if(local){sabSay(local,"bot");return;} /* local code data never leaves the device */
+ sabHistory.push({role:"user",content:q});
+ const think=sabSay("","bot think");think.innerHTML="<i>●</i><i>●</i><i>●</i>";
+ try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),20000);
+  const r=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",
+   {method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({message:q,project:"Python Code Quality Studio",lang,
+     history:sabHistory.slice(-10)})});
+  const data=await r.json().catch(()=>({}));
+  think.remove();
+  if(r.ok&&data.reply){sabSay(data.reply,"bot");
+   sabHistory.push({role:"assistant",content:data.reply});}
+  else sabSay(data.error||(lang==="ar"
+   ?"عذراً، خدمة الأسئلة العامة غير متاحة حالياً — لكن أسئلة المشروع وكودك أجيب عنها محلياً فوراً."
+   :"Sorry, the general-question service is currently unavailable — but project and code questions I answer locally right away."),"bot");
+ }catch(e){think.remove();
+  sabSay(lang==="ar"?"عذراً، تعذّر الاتصال بخادم صابونة حالياً — أسئلة المشروع وكودك أجيب عنها محلياً فوراً."
+   :"Sorry, I could not reach the Sabouna server right now — project and code questions I answer locally right away.","bot");}}
+$("#sabForm").onsubmit=e=>{e.preventDefault();const v=$("#sabInput").value;
+ $("#sabInput").value="";sabAsk(v);};
+applyLang();
+logEvent(lang==="ar"?"جاهز — الصق كود بايثون أو جرّب المثال.":"Ready — paste Python code or try the example.");
+</script>
+</body>
+</html>
