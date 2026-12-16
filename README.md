@@ -1,3 +1,17 @@
+<!-- discoverability-v1 -->
+<div align="center">
+
+<img src="assets/banner.svg" alt="Python Code Quality Studio | استوديو جودة كود بايثون" width="100%"/>
+
+[![Live Demo](https://img.shields.io/badge/▶_Live_Demo-Open_Now-e11d2e?style=for-the-badge)](https://murtaza-omr.github.io/python-code-quality-studio/)
+[![GitHub Stars](https://img.shields.io/github/stars/Murtaza-omr/python-code-quality-studio?style=for-the-badge&color=yellow)](https://github.com/Murtaza-omr/python-code-quality-studio/stargazers)
+[![Last Commit](https://img.shields.io/github/last-commit/Murtaza-omr/python-code-quality-studio?style=for-the-badge)](https://github.com/Murtaza-omr/python-code-quality-studio/commits)
+[![Arabic / English](https://img.shields.io/badge/Arabic_%2F_English-bilingual-green?style=for-the-badge)](https://murtaza-omr.github.io/python-code-quality-studio/)
+
+### ▶️ [جرّبه الآن مباشرة | Try the Live Demo](https://murtaza-omr.github.io/python-code-quality-studio/)
+
+</div>
+
 # استوديو جودة كود بايثون | Python Code Quality Studio
 
 **المبرمج مرتضى / Programmer Mortada**
@@ -67,3 +81,14 @@ python3 code_quality.py --min-score 70 app.py   # exits 1 if health < 70 (CI-fri
 > Honest note: the in-browser security scan is line-pattern based and may flag text inside a string/comment; `code_quality.py` uses the AST and does not.
 
 **المبرمج مرتضى / Programmer Mortada**
+
+---
+
+## 🔎 كلمات بحث | Keywords
+
+**English:** python code quality, static analysis, cyclomatic complexity, maintainability index, code health score, AST analysis, Arabic RTL, bilingual web app, real dashboard, Sabouna AI assistant, Programmer Mortada.
+
+**بالعربي:** جودة كود بايثون، تحليل ثابت، تعقيد دوري، قابلية صيانة، درجة صحة الكود، تطبيق ويب عربي إنجليزي، لوحة تحكم حقيقية، مساعد صابونة AI، المبرمج مرتضى.
+
+**Topics:** `python · code-quality · static-analysis · complexity · ast · linting · arabic`
+
